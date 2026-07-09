@@ -52,3 +52,17 @@ appendix) and `...novelty-sweep-RESULTS.md` (§D6a).
 
 When compacting, preserve: modified file paths, test commands and their latest status,
 the measurement/grid currently running, SLURM job IDs, and any deviation-from-PLAN notes.
+
+## Stack (decided 2026-07-09 — binds from phase 1; stage-0 numpy/scipy code stands as-is)
+
+Phase 1 rides the thesis Chapter-4 lineage: JAX + **jaxili / sbi_lens** for NPE, with
+the stage-0 `eftsbi/posterior.py` GLS machinery kept as the exact-reference oracle.
+General portfolio stack: blackjax / distrax / flax-or-equinox / optax; numpy boundaries
+to any torch tooling.
+
+## Login-node rule (post-stage-0)
+
+Login node = tests and short validation runs only. Anything beyond ~1 core-minute goes
+through SLURM (sbatch/salloc, account rrg-lplevass; rorqual-jobs skill first).
+Note: remotes are live on GitHub (private) — push after every commit; earlier
+"local-only" notes above are outdated.
