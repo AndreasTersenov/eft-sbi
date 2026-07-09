@@ -99,6 +99,53 @@ def window_bounds(lams, mask):
     return (float(sel.min()), float(sel.max()), int(mask.sum()))
 
 
+def signal_overlap(model):
+    """||P_span(S~) u~||: fraction of contamination amplitude that mimics signal.
+    Governs the certificate blind spot (theta absorbs this part, alpha never sees it)."""
+    Sw = model.S / model.nsig[:, None]
+    Qs = orthonormal_basis(Sw)
+    return float(np.linalg.norm(Qs.T @ (model.u / model.nsig)))
+
+
+def frontier_scalars(sweep, gammas, bias_crit=BIAS_CRIT, infl_crit=INFL_CRIT):
+    """Window-existence scalars, exact in gamma.
+
+    A1   = min over {Lambda : inflation <= infl_crit} of the gamma=1 worst-component
+           bias significance. Since significance is exactly linear in gamma and the
+           inflation-admissible set is gamma-independent, a window exists at gamma
+           iff gamma * A1 <= bias_crit, i.e. gamma_max = bias_crit / A1.
+    B(g) = min inflation over {Lambda : bias criterion met at gamma=g} — how much
+           conservatism the bias target forces (inf if bias never met).
+    """
+    unit_signif = (np.abs(sweep["unit_bias"]) / sweep["sig"]).max(axis=1)
+    infl_max = (sweep["sig"] / sweep["sig0"][None, :] - 1.0).max(axis=1)
+    ok_infl = infl_max <= infl_crit
+    A1 = float(unit_signif[ok_infl].min()) if ok_infl.any() else np.inf
+    gamma_max = bias_crit / A1 if A1 > 0 else np.inf
+    B = {}
+    for g in gammas:
+        ok_bias = g * unit_signif <= bias_crit
+        B[g] = float(infl_max[ok_bias].min()) if ok_bias.any() else np.inf
+    return {"A1": A1, "gamma_max": float(gamma_max), "B": B}
+
+
+def per_component_gamma_max(sweep, bias_crit=BIAS_CRIT, infl_crit=INFL_CRIT):
+    """gamma_max separately per theta direction: window_i = {Lambda : |b_i| <=
+    bias_crit * sigma_i AND inflation_i <= infl_crit}. Directions unconfounded with
+    the counterterm span can retain a window at much larger gamma than the joint one
+    (localized conservatism, M3, turned into a tolerance number). gamma_max = 0 means
+    the inflation cap fails at every Lambda, so no window exists at any gamma."""
+    unit_signif = np.abs(sweep["unit_bias"]) / sweep["sig"]
+    infl = sweep["sig"] / sweep["sig0"][None, :] - 1.0
+    p = unit_signif.shape[1]
+    out = np.empty(p)
+    for i in range(p):
+        ok = infl[:, i] <= infl_crit
+        a1 = unit_signif[ok, i].min() if ok.any() else np.inf
+        out[i] = bias_crit / a1 if a1 > 0 else np.inf
+    return out
+
+
 def overlap_sweep(model, omegas, gammas, sigmas=None,
                   bias_crit=BIAS_CRIT, infl_crit=INFL_CRIT):
     """M5: pure K&O geometry. Single counterterm template q(omega) at controlled

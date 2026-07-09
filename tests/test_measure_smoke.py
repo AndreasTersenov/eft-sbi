@@ -67,6 +67,45 @@ def test_in_span_contamination_and_fraction(prod_model):
     assert np.isclose(span_fraction(m_in, scheme.B), 1.0, atol=1e-12)
 
 
+def test_frontier_scalars_on_crafted_sweep():
+    """A1 / gamma_max / B verified against a hand-computable sweep."""
+    from eftsbi.measure import frontier_scalars
+
+    # 3 Lambda points, p=1: unit signif = [0.4, 0.1, 0.05], inflation = [0.2, 0.4, 0.9]
+    sweep = {"sig0": np.array([1.0]), "sig": np.array([[1.2], [1.4], [1.9]])}
+    sweep["unit_bias"] = sweep["sig"] * np.array([[0.4], [0.1], [0.05]])
+    fs = frontier_scalars(sweep, gammas=[1.0, 4.0], bias_crit=0.25, infl_crit=0.5)
+    assert np.isclose(fs["A1"], 0.1)             # best signif among infl<=0.5 rows
+    assert np.isclose(fs["gamma_max"], 2.5)      # 0.25 / 0.1
+    assert np.isclose(fs["B"][1.0], 0.4)         # signif 0.1/0.05 rows pass at gamma=1
+    assert np.isclose(fs["B"][4.0], 0.9)         # only the 0.05 row passes at gamma=4
+    fs2 = frontier_scalars(sweep, gammas=[100.0], bias_crit=0.25, infl_crit=0.05)
+    assert np.isinf(fs2["A1"]) and np.isinf(fs2["B"][100.0])
+
+
+def test_per_component_gamma_max_crafted():
+    from eftsbi.measure import per_component_gamma_max
+
+    # p=2: comp 0 has (signif, infl) rows (0.4,0.1),(0.1,0.4),(0.05,0.9)
+    #      comp 1 has rows (0.2,0.6),(0.5,0.7),(0.025,0.3)
+    sweep = {"sig0": np.array([1.0, 1.0]),
+             "sig": np.array([[1.1, 1.6], [1.4, 1.7], [1.9, 1.3]])}
+    sweep["unit_bias"] = sweep["sig"] * np.array([[0.4, 0.2], [0.1, 0.5], [0.05, 0.025]])
+    gm = per_component_gamma_max(sweep, bias_crit=0.25, infl_crit=0.5)
+    assert np.isclose(gm[0], 0.25 / 0.1)       # comp 0: rows 1,2 infl-OK, best 0.1
+    assert np.isclose(gm[1], 0.25 / 0.025)     # comp 1: only row 3 infl-OK
+    # no Lambda passes the inflation cap => no window at ANY gamma => gamma_max = 0
+    gm2 = per_component_gamma_max(sweep, bias_crit=0.25, infl_crit=0.05)
+    assert np.all(gm2 == 0.0)
+
+
+def test_signal_overlap_bounds(prod_model):
+    from eftsbi.measure import signal_overlap
+
+    ov = signal_overlap(prod_model)
+    assert 0.0 <= ov <= 1.0 + 1e-12
+
+
 def test_overlap_sweep_monotonicities(prod_model):
     from eftsbi.measure import overlap_sweep
 

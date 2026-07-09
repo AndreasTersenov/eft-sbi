@@ -1,0 +1,394 @@
+{
+ "config": {
+  "n_bands": 40,
+  "p": 3,
+  "k_range": [
+   0.02,
+   1.0
+  ],
+  "k_pivot": 0.2,
+  "noise": {
+   "sigma_ref": 0.3,
+   "slope": -0.5
+  },
+  "theta_star": [
+   0.8,
+   -0.4,
+   0.15
+  ],
+  "contaminations": {
+   "bump": {
+    "center": 0.7,
+    "width": 0.15
+   },
+   "sup": {
+    "k_u": 0.6
+   }
+  },
+  "schemes": {
+   "bands_m2": {
+    "k_floor": 0.3,
+    "m": 2,
+    "K": 13
+   },
+   "bands_m4": {
+    "k_floor": 0.3,
+    "m": 4
+   },
+   "ladder": {
+    "K": 4,
+    "step": 2
+   }
+  },
+  "sigma_nat": 0.5,
+  "lambda_grid": [
+   3.0,
+   0.05,
+   61
+  ],
+  "criteria": {
+   "bias": 0.25,
+   "inflation": 0.5
+  }
+ },
+ "M1": {
+  "bands_m2|bump": {
+   "span_fraction": 1.0,
+   "r_at_lam_min": 0.0067,
+   "mahal_signif_gamma3_at_lam_min": 0.0185,
+   "mahal_signif_gamma3_no_ct": 2.494,
+   "mahal_monotone_decreasing": true
+  },
+  "bands_m2|sup": {
+   "span_fraction": 0.9907,
+   "r_at_lam_min": 0.0963,
+   "mahal_signif_gamma3_at_lam_min": 0.2876,
+   "mahal_signif_gamma3_no_ct": 2.998,
+   "mahal_monotone_decreasing": true
+  },
+  "bands_m2|bump_inspan": {
+   "span_fraction": 1.0,
+   "r_at_lam_min": 0.0006,
+   "mahal_signif_gamma3_at_lam_min": 0.0,
+   "mahal_signif_gamma3_no_ct": 2.492,
+   "mahal_monotone_decreasing": true
+  },
+  "bands_m2|sup_inspan": {
+   "span_fraction": 1.0,
+   "r_at_lam_min": 0.0008,
+   "mahal_signif_gamma3_at_lam_min": 0.0,
+   "mahal_signif_gamma3_no_ct": 2.988,
+   "mahal_monotone_decreasing": true
+  },
+  "bands_m4|bump": {
+   "span_fraction": 1.0,
+   "r_at_lam_min": 0.0066,
+   "mahal_signif_gamma3_at_lam_min": 0.0185,
+   "mahal_signif_gamma3_no_ct": 2.494,
+   "mahal_monotone_decreasing": false
+  },
+  "bands_m4|sup": {
+   "span_fraction": 0.9907,
+   "r_at_lam_min": 0.0963,
+   "mahal_signif_gamma3_at_lam_min": 0.2876,
+   "mahal_signif_gamma3_no_ct": 2.998,
+   "mahal_monotone_decreasing": true
+  },
+  "bands_m4|bump_inspan": {
+   "span_fraction": 1.0,
+   "r_at_lam_min": 0.0,
+   "mahal_signif_gamma3_at_lam_min": 0.0,
+   "mahal_signif_gamma3_no_ct": 2.492,
+   "mahal_monotone_decreasing": false
+  },
+  "bands_m4|sup_inspan": {
+   "span_fraction": 1.0,
+   "r_at_lam_min": 0.0,
+   "mahal_signif_gamma3_at_lam_min": 0.0,
+   "mahal_signif_gamma3_no_ct": 2.988,
+   "mahal_monotone_decreasing": true
+  },
+  "ladder|bump": {
+   "span_fraction": 0.9968,
+   "r_at_lam_min": 0.0566,
+   "mahal_signif_gamma3_at_lam_min": 0.0749,
+   "mahal_signif_gamma3_no_ct": 2.494,
+   "mahal_monotone_decreasing": false
+  },
+  "ladder|sup": {
+   "span_fraction": 1.0,
+   "r_at_lam_min": 0.0068,
+   "mahal_signif_gamma3_at_lam_min": 0.0191,
+   "mahal_signif_gamma3_no_ct": 2.998,
+   "mahal_monotone_decreasing": true
+  },
+  "ladder|bump_inspan": {
+   "span_fraction": 1.0,
+   "r_at_lam_min": 0.0002,
+   "mahal_signif_gamma3_at_lam_min": 0.0,
+   "mahal_signif_gamma3_no_ct": 2.498,
+   "mahal_monotone_decreasing": false
+  },
+  "ladder|sup_inspan": {
+   "span_fraction": 1.0,
+   "r_at_lam_min": 0.0004,
+   "mahal_signif_gamma3_at_lam_min": 0.0,
+   "mahal_signif_gamma3_no_ct": 2.998,
+   "mahal_monotone_decreasing": true
+  }
+ },
+ "M2_windows": {
+  "bands_m2|bump|gamma=1": null,
+  "bands_m2|bump|gamma=3": null,
+  "bands_m2|bump|gamma=5": null,
+  "bands_m2|bump|gamma=10": null,
+  "bands_m2|sup|gamma=1": null,
+  "bands_m2|sup|gamma=3": null,
+  "bands_m2|sup|gamma=5": null,
+  "bands_m2|sup|gamma=10": null,
+  "bands_m2|bump_inspan|gamma=1": null,
+  "bands_m2|bump_inspan|gamma=3": null,
+  "bands_m2|bump_inspan|gamma=5": null,
+  "bands_m2|bump_inspan|gamma=10": null,
+  "bands_m2|sup_inspan|gamma=1": null,
+  "bands_m2|sup_inspan|gamma=3": null,
+  "bands_m2|sup_inspan|gamma=5": null,
+  "bands_m2|sup_inspan|gamma=10": null,
+  "bands_m4|bump|gamma=1": null,
+  "bands_m4|bump|gamma=3": null,
+  "bands_m4|bump|gamma=5": null,
+  "bands_m4|bump|gamma=10": null,
+  "bands_m4|sup|gamma=1": null,
+  "bands_m4|sup|gamma=3": null,
+  "bands_m4|sup|gamma=5": null,
+  "bands_m4|sup|gamma=10": null,
+  "bands_m4|bump_inspan|gamma=1": null,
+  "bands_m4|bump_inspan|gamma=3": null,
+  "bands_m4|bump_inspan|gamma=5": null,
+  "bands_m4|bump_inspan|gamma=10": null,
+  "bands_m4|sup_inspan|gamma=1": null,
+  "bands_m4|sup_inspan|gamma=3": null,
+  "bands_m4|sup_inspan|gamma=5": null,
+  "bands_m4|sup_inspan|gamma=10": null,
+  "ladder|bump|gamma=1": null,
+  "ladder|bump|gamma=3": null,
+  "ladder|bump|gamma=5": null,
+  "ladder|bump|gamma=10": null,
+  "ladder|sup|gamma=1": null,
+  "ladder|sup|gamma=3": null,
+  "ladder|sup|gamma=5": null,
+  "ladder|sup|gamma=10": null,
+  "ladder|bump_inspan|gamma=1": null,
+  "ladder|bump_inspan|gamma=3": null,
+  "ladder|bump_inspan|gamma=5": null,
+  "ladder|bump_inspan|gamma=10": null,
+  "ladder|sup_inspan|gamma=1": null,
+  "ladder|sup_inspan|gamma=3": null,
+  "ladder|sup_inspan|gamma=5": null,
+  "ladder|sup_inspan|gamma=10": null
+ },
+ "M2_frontier_scalars": {
+  "bands_m2|bump": {
+   "A1": 0.306,
+   "gamma_max": 0.817,
+   "B_gamma3": 2.115
+  },
+  "bands_m2|sup": {
+   "A1": 0.2742,
+   "gamma_max": 0.912,
+   "B_gamma3": null
+  },
+  "bands_m2|bump_inspan": {
+   "A1": 0.3067,
+   "gamma_max": 0.815,
+   "B_gamma3": 2.115
+  },
+  "bands_m2|sup_inspan": {
+   "A1": 0.2987,
+   "gamma_max": 0.837,
+   "B_gamma3": 2.589
+  },
+  "bands_m4|bump": {
+   "A1": 0.3582,
+   "gamma_max": 0.698,
+   "B_gamma3": 1.633
+  },
+  "bands_m4|sup": {
+   "A1": 0.2893,
+   "gamma_max": 0.864,
+   "B_gamma3": null
+  },
+  "bands_m4|bump_inspan": {
+   "A1": 0.3587,
+   "gamma_max": 0.697,
+   "B_gamma3": 1.633
+  },
+  "bands_m4|sup_inspan": {
+   "A1": 0.3185,
+   "gamma_max": 0.785,
+   "B_gamma3": 2.579
+  },
+  "ladder|bump": {
+   "A1": 0.3648,
+   "gamma_max": 0.685,
+   "B_gamma3": 5.263
+  },
+  "ladder|sup": {
+   "A1": 0.2662,
+   "gamma_max": 0.939,
+   "B_gamma3": 3.326
+  },
+  "ladder|bump_inspan": {
+   "A1": 0.375,
+   "gamma_max": 0.667,
+   "B_gamma3": 5.806
+  },
+  "ladder|sup_inspan": {
+   "A1": 0.268,
+   "gamma_max": 0.933,
+   "B_gamma3": 3.326
+  }
+ },
+ "p2_sensitivity": {
+  "windows": {
+   "bands_m2|bump|gamma=1": [
+    1.4162,
+    1.4162,
+    1
+   ],
+   "bands_m2|bump|gamma=3": null,
+   "bands_m2|bump|gamma=5": null,
+   "bands_m2|bump|gamma=10": null,
+   "ladder|bump|gamma=1": null,
+   "ladder|bump|gamma=3": null,
+   "ladder|bump|gamma=5": null,
+   "ladder|bump|gamma=10": null,
+   "bands_m2|sup|gamma=1": null,
+   "bands_m2|sup|gamma=3": null,
+   "bands_m2|sup|gamma=5": null,
+   "bands_m2|sup|gamma=10": null,
+   "ladder|sup|gamma=1": [
+    2.4446,
+    2.4446,
+    1
+   ],
+   "ladder|sup|gamma=3": null,
+   "ladder|sup|gamma=5": null,
+   "ladder|sup|gamma=10": null
+  },
+  "frontier_scalars": {
+   "bands_m2|bump": {
+    "A1": 0.2328,
+    "gamma_max": 1.074
+   },
+   "ladder|bump": {
+    "A1": 0.3361,
+    "gamma_max": 0.744
+   },
+   "bands_m2|sup": {
+    "A1": 0.2658,
+    "gamma_max": 0.941
+   },
+   "ladder|sup": {
+    "A1": 0.249,
+    "gamma_max": 1.004
+   }
+  },
+  "span_overlap_omega": {
+   "bands_m2": 0.9763,
+   "ladder": 0.9936
+  }
+ },
+ "M2_gamma_max_per_component": {
+  "bands_m2|bump": {
+   "amp": 446.55,
+   "tilt": 0.88,
+   "run": 1.34
+  },
+  "bands_m2|sup": {
+   "amp": 2.66,
+   "tilt": 0.96,
+   "run": 1.97
+  },
+  "bands_m4|bump": {
+   "amp": 298.84,
+   "tilt": 0.76,
+   "run": 2.53
+  },
+  "bands_m4|sup": {
+   "amp": 2.66,
+   "tilt": 0.93,
+   "run": 1.95
+  },
+  "ladder|bump": {
+   "amp": 25.7,
+   "tilt": 0.69,
+   "run": 1.64
+  },
+  "ladder|sup": {
+   "amp": 2.89,
+   "tilt": 0.94,
+   "run": 2.02
+  }
+ },
+ "M4_blind_spot_lam0.08": {
+  "bump": {
+   "signal_overlap": 0.8315,
+   "alpha_share": 0.951,
+   "theta_share": 0.059
+  },
+  "sup": {
+   "signal_overlap": 0.9994,
+   "alpha_share": 0.334,
+   "theta_share": 0.671
+  }
+ },
+ "M3": {
+  "span_overlap_omega": 0.9972,
+  "top1_frac_min": 0.9149,
+  "top1_frac_median": 0.9649,
+  "top2_frac_min": 0.9997,
+  "align_median": 0.9997,
+  "align_min": 0.801
+ },
+ "M4": {
+  "lambda_marks": [
+   2.0,
+   0.3,
+   0.08
+  ],
+  "track_slope_at_marks_bump": [
+   0.246,
+   0.8054,
+   0.905
+  ],
+  "track_slope_at_marks_sup": [
+   0.0001,
+   0.0941,
+   0.1117
+  ],
+  "z_gamma3_max": 0.87,
+  "z_gamma3_at_marks": [
+   0.57,
+   0.03,
+   0.02
+  ],
+  "z_gamma3_max_sup": 0.0
+ },
+ "M5": {
+  "gammas": [
+   1.0,
+   3.0,
+   5.0,
+   10.0
+  ],
+  "omega_star": [
+   0.98,
+   0.92,
+   0.92,
+   0.92
+  ],
+  "corr_on_at_omega_0.5": 0.241,
+  "corr_minus_omega_max_abs": 0.3127
+ }
+}
