@@ -13,18 +13,28 @@ import pytest
 from conftest import make_schemes
 
 NPTS = 41      # grid points per dimension
-HALF = 7.0     # window half-width in posterior sigmas
+HALF = 9.0     # window half-width in posterior sigmas (boundary density ~ e^{-40.5})
 
 
-def brute_force_moments(model, B, sigma, d, center, widths):
-    """Grid posterior moments over beta = (theta, a-whitened). Chunked over axis 0."""
+def brute_force_moments(model, B, sigma, d, center, window_cov):
+    """Grid posterior moments over beta = (theta, a-whitened). Chunked over axis 0.
+
+    The lattice lives in the eigenbasis of window_cov (the posterior is a thin ridge —
+    the ladder templates are near-collinear — so an axis-aligned lattice undersamples
+    transverse to the ridge). Only the lattice GEOMETRY uses the closed form; the
+    density is evaluated from the model definition, and the boundary-face assertion
+    fails the test if the window does not actually cover the posterior.
+    """
     X = np.hstack([model.S, B * sigma[None, :]])      # (n, 4): d = X beta + noise
     Xw = X / model.nsig[:, None]
     dw = d / model.nsig
     q = X.shape[1]
-    axes = [np.linspace(c - HALF * w, c + HALF * w, NPTS) for c, w in zip(center, widths)]
+    lam, V = np.linalg.eigh(window_cov)
+    E = V * np.sqrt(lam)[None, :]                     # beta = center + E z, z ~ isotropic
+    axes = [np.linspace(-HALF, HALF, NPTS)] * q
     grids = np.meshgrid(*axes, indexing="ij")
-    beta = np.stack([g.ravel() for g in grids], axis=1)          # (NPTS^4, 4)
+    z = np.stack([g.ravel() for g in grids], axis=1)             # (NPTS^4, 4)
+    beta = center[None, :] + z @ E.T
 
     logp = np.empty(beta.shape[0])
     for i0 in range(NPTS):                                        # chunk to bound memory
@@ -37,7 +47,7 @@ def brute_force_moments(model, B, sigma, d, center, widths):
     lp4 = logp.reshape((NPTS,) * q)
     for ax in range(q):
         for face in (0, -1):
-            assert np.take(lp4, face, axis=ax).max() < -40.0, "grid window too narrow"
+            assert np.take(lp4, face, axis=ax).max() < -35.0, "grid window too narrow"
     w = np.exp(logp)
     w /= w.sum()
     mean = w @ beta
@@ -64,7 +74,7 @@ def test_joint_posterior_matches_grid(small_model, scheme_name):
     sig_cf = np.sqrt(np.diag(cov_cf))
 
     mean_bf, cov_bf = brute_force_moments(
-        small_model, scheme.B, scheme.sigma(Lam), d, mean_cf, sig_cf)
+        small_model, scheme.B, scheme.sigma(Lam), d, mean_cf, cov_cf)
 
     assert np.all(np.abs(mean_cf - mean_bf) < 1e-5 * sig_cf)
     assert np.all(np.abs(cov_cf - cov_bf) < 1e-4 * np.outer(sig_cf, sig_cf))

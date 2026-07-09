@@ -13,8 +13,11 @@ import pytest
 
 from conftest import make_schemes
 
+# ladder LAM_LO note: the k^2, k^4, ... columns are nearly collinear, so convergence to
+# the projection limit is set by the SMALLEST singular value of Phi (deviation ~ 1/s^2),
+# well below the smallest column norm; 0.005 puts it at ~1e-8 relative.
 LAM_HI = {"ladder": 1e3, "bands": 1e6}
-LAM_LO = {"ladder": 0.02, "bands": 1e-4}
+LAM_LO = {"ladder": 0.005, "bands": 1e-4}
 
 
 def _fixed_data(model, seed=11, gamma=2.0):
@@ -49,3 +52,9 @@ def test_lambda_to_zero_approaches_projection_limit(prod_model, scheme_name):
     assert np.allclose(post.theta_cov, ref.theta_cov, rtol=1e-6)
     assert np.allclose(post.theta_mean(d), ref.theta_mean(d), rtol=1e-6, atol=1e-10)
     assert np.allclose(post.bias(2.0), ref.bias(2.0), rtol=1e-5, atol=1e-10)
+
+    # "approaches": deviation from the limit strictly shrinks as Lambda -> 0
+    lam0 = LAM_LO[scheme_name]
+    dev = [np.linalg.norm(Posterior(prod_model, scheme.B, scheme.sigma(lam)).theta_cov
+                          - ref.theta_cov) for lam in (16 * lam0, 4 * lam0, lam0)]
+    assert dev[2] < dev[1] < dev[0]
