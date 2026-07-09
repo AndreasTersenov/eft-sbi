@@ -22,3 +22,33 @@ appendix) and `...novelty-sweep-RESULTS.md` (§D6a).
   updated belief. Commit early and often; local-only repo (no remote yet).
 - The math should be written up as it's derived (a `notes/derivation.md` with the
   posterior algebra) — the theorem-candidate deliverable depends on it.
+
+## Git discipline (decided 2026-07-09)
+
+- **Commit after every meaningful unit**: a validated estimator, a completed measurement
+  grid, a log entry, a RESULTS.md section. WIP commits are fine; uncommitted work at
+  session end is not.
+- **Push after committing** if a remote is configured (`git remote -v`) — currently
+  local-only; Andreas is setting up SSH auth + private GitHub remotes. Never force-push;
+  never rewrite pushed history.
+- Worktrees: NOT used in stage-0 (one sequential agent per repo). They become the tool in
+  the toy phase for parallel variant exploration (note: local-only repos need
+  `worktree.baseRef: "head"` since there is no origin/HEAD yet).
+
+## Backpressure (non-negotiable)
+
+- **Tests-first**: before implementing any estimator, write its validation test in
+  `tests/`. A Stop hook (`.claude/settings.json`) runs pytest and blocks session
+  completion while tests fail — this is deliberate; fix or xfail-with-justification.
+- A number plotted or written into RESULTS.md whose validation test is not green does
+  not exist.
+- Validation gates for THIS repo:
+  1. Closed-form posterior equals brute-force grid posterior on a small case (tolerance test).
+  2. Zero contamination (gamma=0) yields bias consistent with zero.
+  3. Counterterm span orthogonal to signal derivatives yields zero theta-alpha posterior correlation.
+  4. Lambda->inf recovers the no-counterterm posterior; Lambda->0 approaches the unstructured maximal-flexibility limit.
+
+## Compact instructions
+
+When compacting, preserve: modified file paths, test commands and their latest status,
+the measurement/grid currently running, SLURM job IDs, and any deviation-from-PLAN notes.
