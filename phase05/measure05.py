@@ -44,10 +44,16 @@ def blind_spot(model, scheme, lam):
     Phi = scheme.B * post_sigma_vec(scheme, lam)[None, :]
     uw = model.u / model.nsig
     Sw = model.S / model.nsig[:, None]
+    resp_a = Phi @ (post.Wa @ uw)
+    resp_t = Sw @ post.bias(1.0)
     return {
         "signal_overlap": signal_overlap(model),
-        "alpha_share": float(np.linalg.norm(Phi @ (post.Wa @ uw))),
-        "theta_share": float(np.linalg.norm(Sw @ post.bias(1.0))),
+        "alpha_share": float(np.linalg.norm(resp_a)),
+        "theta_share": float(np.linalg.norm(resp_t)),
+        # signed projections onto u-hat: reveal anticorrelated overshoot (a
+        # confounding signature: alpha overshoots along u, theta pulls against)
+        "alpha_along_u": float(resp_a @ uw),
+        "theta_along_u": float(resp_t @ uw),
     }
 
 

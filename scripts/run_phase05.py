@@ -130,6 +130,32 @@ for n, sch in schemes.items():
         sw = cutoff_sweep(models[nm], sch, LAMS)
         joint[n, nm] = frontier_scalars(sw, gammas=[1.0, 3.0])
 
+# simultaneous windows: a direction is only operationally protected if it
+# tolerates EVERY plausible feedback shape at the SAME cutoff — per-template
+# envelopes can ride bias zero-crossings at template-specific Lambda
+DIR_LABELS = THETA + ["conceded", "protected"]
+gmax_sim = {}
+for n in schemes:
+    stack = np.stack([curves[n, nm]["gmax"] for nm in REPS])   # (ntmpl, ndir, L)
+    sim_curve = stack.min(axis=0)                              # (ndir, L)
+    env = sim_curve.max(axis=1)
+    lam_star = LAMS[sim_curve.argmax(axis=1)]
+    gmax_sim[n] = {lab: {"gamma_max": float(env[d]), "lambda_star": float(lam_star[d])}
+                   for d, lab in enumerate(DIR_LABELS)}
+
+# operational safety factor: at a common Lambda, each template judged at ITS OWN
+# physical amplitude — safety = min over Lambda of max over templates of
+# gamma_phys(t) / gamma_max(t, e, Lambda); <= 1 means the direction is genuinely
+# protectable against the whole plausible feedback family as realized in nature
+safety = {}
+for n in schemes:
+    for d, lab in enumerate(DIR_LABELS):
+        ratios = np.stack([gamma_phys[nm] / np.maximum(curves[n, nm]["gmax"][d], 1e-12)
+                           for nm in REPS])
+        worst = ratios.max(axis=0)
+        i = int(worst.argmin())
+        safety[n, lab] = {"safety": float(worst[i]), "lambda_star": float(LAMS[i])}
+
 # ------------------------------------------------------------------ M0.5-3 blind spot
 print("=== blind spot")
 BS_LAM = 150.0
@@ -241,6 +267,16 @@ summary = {
                        for (n, nm), gm in gmax.items()},
     "M052_joint": {f"{n}|{nm}": {"gamma_max": round(js["gamma_max"], 3)}
                    for (n, nm), js in joint.items()},
+    "M052_gamma_max_simultaneous": {
+        n: {lab: {"gamma_max": (round(v["gamma_max"], 3)
+                                if np.isfinite(v["gamma_max"]) else None),
+                  "lambda_star": round(v["lambda_star"], 1)}
+            for lab, v in d.items()}
+        for n, d in gmax_sim.items()},
+    "M052_safety_factor": {
+        f"{n}|{lab}": {"safety": round(v["safety"], 3),
+                       "lambda_star": round(v["lambda_star"], 1)}
+        for (n, lab), v in safety.items()},
     "M053_blind_spot": {n: {nm: {k: round(v, 4) for k, v in bs.items()}
                             for nm, bs in d.items()} for n, d in blind.items()},
     "M054_gamma_phys": {"families": fam_stats,
