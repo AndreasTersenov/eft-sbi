@@ -232,11 +232,13 @@ for fi, fam in enumerate(fams):
     vals = [gamma_phys[nm] for nm in gamma_phys if groups[nm] == fam]
     ax.plot(vals, np.full(len(vals), fi) + np.linspace(-0.12, 0.12, len(vals)),
             ".", color=C[fi], ms=7)
-best_prot = max(gmax[n, "TNG_CV_mean"]["protected"] for n in schemes)
+best_sim = max(v["gamma_max"] for d in gmax_sim.values() for v in d.values()
+               if np.isfinite(v["gamma_max"]))
 ax.axvline(1.0, color=GRAY, ls=":", lw=1.2)
 ax.text(1.02, 4.4, r"joint-window regime $\gamma\sim1$", fontsize=8, color=GRAY)
-ax.axvline(best_prot, color=C[3], ls="--", lw=1.2)
-ax.text(best_prot * 1.05, 0.2, r"best protected $\gamma_{\max}$", fontsize=8, color=C[3])
+ax.axvline(best_sim, color=C[3], ls="--", lw=1.2)
+ax.text(best_sim * 1.05, 0.2, "best family-simultaneous\n" r"$\gamma_{\max}$ (PCA, $\sigma_8$)",
+        fontsize=8, color=C[3])
 ax.set_xscale("log")
 ax.set_yticks(range(len(fams)), fams)
 ax.set_xlabel(r"physical contamination SNR $\gamma$ (Euclid-like)")
