@@ -1,105 +1,99 @@
-# PLAN — Stage-0 for EFT-structured misspecification-robust SBI
+# PLAN — Phase 0.5: the direction structure of the real problem (WL × baryons)
 
-**Project claim (context):** simulation-based inference with a *separate* learned
-discrepancy channel organized by EFT-style power counting (explicit cutoff Λ +
-naturalness coefficient priors), such that posterior bias from unmodeled UV physics is a
-controlled function of Λ, and the fitted discrepancy amplitude ships as a
-misspecification certificate — "conservative only in the specific regions where we're
-unsure, and in very particular ways." Testbed eventually: weak-lensing baryonic feedback
-(Jeffrey et al. arXiv:2109.10360 as baseline; EFT mechanics from arXiv:2310.03741 and
-arXiv:2510.18981). Background: `~/claude-notes/brainstorms/2026-07-09-dl-project-directions.md`
-(§D6a, sim-to-real appendix, v2) and `...novelty-sweep-RESULTS.md` (§D6a). Verdict
-2026-07-09: adjacent-open, least crowded survivor.
+**Why this phase exists.** Stage-0 (`PLAN-stage0.md`, `RESULTS.md`) proved the method's
+logic in the linear-Gaussian case and delivered its sharpest warning: overlap between
+signal and counterterms must be computed **in the survey metric (N⁻¹ inner product)**,
+never intuited — the "localized high-k" scheme was 99.7% degenerate with tilt. For real
+weak lensing with baryonic feedback we do not know the direction structure; baryon
+suppression is smooth and amplitude-like, so the toy's protected direction may be the
+real problem's conceded one. This phase computes that structure — **no NPE, no training,
+no networks** — using the gate-tested stage-0 machinery on realistic inputs. Its output
+decides phase 1's shape and feeds thesis Chapter 4 directly.
 
-**Stage-0 purpose:** the project's central risk is Kennedy–O'Hagan confounding — the
-discrepancy channel absorbing the signal. In a linear-Gaussian model this is exactly
-analyzable. Derive it before building anything. Deliverable is algebra + numpy plots +
-(hopefully) a theorem seed. No SBI pipeline, no neural networks.
+**Stack:** numpy/scipy + the existing `eftsbi/` package (25 tests green — it is the
+instrument; modifications need written justification in log/). CAMELS data at
+`/project/rrg-lplevass/shared/CAMELS/` (CMD + Sims, 71G). Laptop/login-scale compute;
+anything heavier goes through def-lplevass (CPU) per the login-node rule.
 
 ---
 
-## FROZEN CORE — do not modify (pre-registered 2026-07-09)
+## FROZEN CORE — do not modify (pre-registered 2026-07-10)
 
-### The stage-0 model (linear-Gaussian analog of the full problem)
+### Inputs (realistic, replacing stage-0's synthetic instantiation)
 
-Data (a field or its band powers): d = S(θ) + C(α; Λ) + n, with
-- S(θ): linear signal model, θ = "cosmology" (dim 2–3);
-- C(α; Λ) = Σ_k α_k c_k, counterterm templates c_k supported at scales above cutoff Λ
-  (e.g. high-k band templates with power-counting-scaled magnitudes), α given
-  naturalness priors α_k ~ N(0, σ_k²(Λ)) with σ_k shrinking below the cutoff per the
-  power counting;
-- n: Gaussian noise with known covariance;
-- TRUTH generated with UV contamination NOT in the span of {c_k} at low Λ (the analog of
-  baryons the model doesn't know) — parameterize contamination amplitude γ.
+- **Signal model:** Euclid-like tomographic band-power setup — C_ℓ bands, a Gaussian
+  band-power covariance N from survey parameters (f_sky, n_gal, σ_ε, z-bins ≥ 3), and
+  signal derivatives ∂C_ℓ/∂θ for θ = (Ω_m or S₈-like amplitude, n_s-like tilt, and one
+  more direction, e.g. w or σ₈ split) from any standard means available (CAMB/CCL if
+  installed; otherwise finite differences of an emulator or published fitting forms —
+  the *choice* is free periphery, the *requirement* is a defensible ∂C_ℓ/∂θ with the
+  chosen fiducial logged).
+- **Baryon contamination family ũ:** at least TWO independent constructions —
+  (a) measured: CAMELS CMD hydro-vs-Nbody (or equivalent) power suppression ratios
+  mapped to C_ℓ bands (IllustrisTNG and SIMBA separately — sim-to-sim spread is part
+  of the answer); (b) parametric: a BCM-style suppression curve over its plausible
+  parameter range. Normalized to unit SNR (stage-0 convention: γ = total SNR).
+- **Counterterm schemes C(Λ):** the three stage-0 schemes (bands m=2, m=4, derivative
+  ladder) transplanted to ℓ-space, plus at least one scheme *designed to minimize
+  survey-metric overlap with the signal span* (the stage-0 §design-consequence made
+  concrete — construction free, objective frozen).
 
-Everything is Gaussian/linear → joint posterior over (θ, α) is closed-form for every
-(Λ, γ). All questions below are exact computations, not simulations.
+### Measurements (all closed-form via eftsbi/posterior.py)
 
-### Measurements
-
-- **M1 — bias-vs-cutoff curve:** E[θ̂ − θ*] as a function of Λ at several contamination
-  levels γ. The EFT logic predicts: bias decreases as Λ lowers (more scales handed to
-  the counterterms), at the cost of variance. Verify shape, monotonicity, boundedness.
-- **M2 — the trade-off frontier:** posterior std(θ) vs bias(θ) traced by Λ — the
-  "conservatism dial." Identify whether a Λ window exists with (bias ≪ statistical
-  error) AND (variance inflation ≤ ~50% vs the no-discrepancy model).
-- **M3 — localized conservatism:** verify the variance inflation is anisotropic in
-  θ-space — concentrated along directions degenerate with the counterterm templates —
-  and quantify it (posterior covariance eigenstructure vs the S–C overlap). This is the
-  design sentence turned into an equation.
-- **M4 — certificate behavior:** the posterior on ||α|| vs (γ, Λ): does the fitted
-  discrepancy amplitude track the true contamination (certificate informative), and
-  does an anomalously LARGE ||α|| posterior flag "your cutoff is too high" (the
-  misspecification warning light)?
-- **M5 — confounding map:** the (θ, α) posterior correlation structure vs the geometric
-  overlap between signal derivatives ∂S/∂θ and the counterterm span. This is the
-  K&O-confounding quantification — where the method fundamentally cannot work.
+- **M0.5-1 Overlap spectrum:** canonical correlations between span(S̃) and each
+  counterterm scheme, and the contamination–signal overlap ‖P_S̃ũ‖ for every baryon
+  template. The real-WL analog of stage-0's ω.
+- **M0.5-2 Per-direction tolerances:** γ_max per θ-direction (bias ≤ 0.25σ, inflation
+  ≤ 50% — stage-0 criteria, linearity in the bias threshold noted) as a function of Λ,
+  for each scheme × each baryon template.
+- **M0.5-3 Certificate blind spot:** the θ-share vs α-share decomposition of each
+  baryon template (the two-line diagnostic) — how blind is the certificate to real
+  baryons, quantitatively.
+- **M0.5-4 Physical γ:** convert real baryon suppression amplitudes (CAMELS range) to
+  γ in this survey setup — is the realistic contamination γ ~ 1 (joint window
+  relevant) or γ ≫ 1 (direction-resolved story mandatory)?
 
 ### Pre-registered predictions
 
-- **P10a (75%):** bias(Λ) is monotone decreasing (to zero) as Λ decreases, for
-  contamination within the counterterm span's closure; a finite usable Λ window (M2)
-  exists whenever the S–C overlap (M5) is below some threshold — the threshold is the
-  deliverable.
-- **P10b (60%):** variance inflation is strongly anisotropic (M3): ≥80% of the inflation
-  in the 1–2 θ-directions most degenerate with the counterterms, near-zero elsewhere.
-- **P10c (50% — the honest coin-flip):** the certificate (M4) remains informative
-  (||α|| posterior tracks γ with usable SNR) even when contamination is only partially
-  in the counterterm span — the realistic case.
+- **P14 (65%):** the amplitude-like direction is the MOST baryon-degenerate (toy
+  structure inverts); the best-protected direction is a higher-derivative shape/tilt
+  combination, with γ_max(protected)/γ_max(conceded) ≥ 10 for at least one scheme.
+- **P15 (60%):** certificate blind spot: baryon templates have ‖P_S̃ũ‖² ≥ 0.5 (θ-fit
+  absorbs the majority) for the standard schemes — confirming the stage-0 conditional
+  form of the certificate claim on real inputs.
+- **P16 (50%):** the overlap-minimizing scheme (frozen objective, free construction)
+  improves the worst-direction γ_max by ≥2× over the transplanted stage-0 schemes.
+- **P17 (70%):** realistic CAMELS-range baryon amplitudes sit at γ ≥ 3 in a Euclid-like
+  setup — the joint window (γ ≲ 1) is NOT the operating regime; direction-resolved
+  reporting is mandatory, vindicating the re-scoped pitch.
 
-### Kill / gate criteria
+### Gate
 
-- **K-1 (project gate):** if in the LINEAR-GAUSSIAN BEST CASE no Λ window exists with
-  acceptable bias AND retained constraining power except when S–C overlap ≈ 0 (i.e. the
-  method only works when the problem was already easy), the EFT-structuring premise
-  fails at its most favorable → STOP, report; reconvene decides (possible pivots:
-  certificate-only framing, or different structuring than power counting).
-- If P10a holds but P10c fails: project lives as a robustness method, but the
-  "certificate" half of the pitch must be weakened honestly — report, reconvene.
+- **G-0.5 (shapes phase 1, cannot kill):** if NO scheme yields any direction with
+  γ_max ≥ realistic γ (everything conceded), phase 1 pivots to
+  certificate-and-reporting only (honest widening + blind-spot declaration, no
+  protection claim). Otherwise phase 1 = CAMELS NPE replication (Jeffrey+ 2109.10360
+  baseline) + Λ-channel targeting the protectable directions found here.
 
-### Out of scope for stage-0 (do NOT build)
+### Out of scope
 
-Any NPE/flows/networks; CAMELS/real data; nonlinear simulators; the Jeffrey+ baseline
-replication (that's phase 1, post-gate); literature deep-reads beyond what the analysis
-itself needs.
+NPE/networks/training; map-level anything (band powers only); more than 3 θ-directions;
+non-WL probes; modifying `eftsbi/` internals.
 
 ---
 
-## FREE PERIPHERY — implementer's choice
+## FREE PERIPHERY
 
-Exact template construction (band powers vs pixel-space), power-counting exponent
-choices (try ≥2 schemes; sensitivity of conclusions to the scheme is itself reportable),
-dimensionalities, numpy vs jax, symbolic checks (sympy welcome for the covariance
-algebra). Validate the closed-form posterior code against a brute-force numerical
-posterior on one small case before trusting any curve.
+Survey-parameter choices (log them), C_ℓ derivative source, band count/range, BCM
+parameterization, ℓ-space transplantation details of the schemes, the
+overlap-minimizing construction, tomography depth. Validation: every new input matrix
+(N, S̃, C, ũ) gets a sanity test (shapes, positive-definiteness, unit-SNR
+normalization) before use; the existing 25-test suite must stay green untouched.
 
-## Logging (required)
+## Logging & deliverable
 
-Same convention as sibling repos: `log/YYYY-MM-DD-<slug>.md`
-(hypothesis → setup → expectation → result → updated belief). Final `RESULTS.md`:
-the five measurement plots, P10a–c verdicts with numbers, gate status, the derived
-overlap threshold, and — if alive — a half-page "theorem candidate" statement of the
-bias-vs-cutoff bound in the linear case (the seed for the paper's formal result).
-Written for a reconvene session that has read PLAN.md but not the code. Note: this
-project interleaves with Andreas's thesis Chapter 4 — flag anything directly reusable
-there.
+Standard discipline. Deliverable: `RESULTS-phase05.md` — the four measurements with
+figures (overlap spectrum, per-direction γ_max vs Λ, blind-spot table, physical-γ
+placement), P14–P17 verdicts, G-0.5 outcome, and a **thesis-ready paragraph + table**
+(Chapter 4 consumption is an explicit deliverable, flagged as such). Written for the
+reconvene; assumes PLAN.md, not the code.
